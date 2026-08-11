@@ -39,6 +39,42 @@ jobs:
           zip -r ../magiline_imagix.zip magiline_imagix/
           cd ..
 
+      - name: Build release notes
+        if: steps.check_tag.outputs.exists == 'false'
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+
+          CHANGELOG_SECTION=$(awk -v ver="## [$VERSION]" '
+            index($0, ver) == 1 {flag=1; next}
+            /^## \[/ {if (flag) exit}
+            flag {print}
+          ' CHANGELOG.md)
+
+          if [ -z "$CHANGELOG_SECTION" ]; then
+            echo "::error::Aucune section '## [$VERSION]' trouvée dans CHANGELOG.md — ajoute une entrée avant de bumper la version."
+            exit 1
+          fi
+
+          {
+            echo "## Magiline iMagix ${{ steps.version.outputs.tag }}"
+            echo
+            echo "$CHANGELOG_SECTION"
+            echo
+            echo "Intégration non officielle, construite par rétro-ingénierie de l'API locale d'un coffret Magiline iMagix. Voir le README pour les avertissements (pas de garantie, non affilié à Magiline)."
+            echo
+            echo "### Installation"
+            echo
+            echo "#### Via HACS (recommandé)"
+            echo "1. Ajoutez ce dépôt comme dépôt personnalisé dans HACS (catégorie Intégration)"
+            echo "2. Recherchez « Magiline iMagix » et installez"
+            echo "3. Redémarrez Home Assistant"
+            echo
+            echo "#### Manuelle"
+            echo "1. Téléchargez \`magiline_imagix.zip\` ci-dessous"
+            echo "2. Extrayez-le dans votre dossier \`custom_components\`"
+            echo "3. Redémarrez Home Assistant"
+          } > release_notes.md
+
       - name: Create release
         if: steps.check_tag.outputs.exists == 'false'
         env:
@@ -46,25 +82,5 @@ jobs:
         run: |
           gh release create "${{ steps.version.outputs.tag }}" \
             --title "Release ${{ steps.version.outputs.tag }}" \
-            --notes "## Magiline iMagix ${{ steps.version.outputs.tag }}
-
-          Release automatique générée depuis la version du manifest (${{ steps.version.outputs.version }}).
-
-          Intégration non officielle, construite par rétro-ingénierie de l'API locale d'un coffret Magiline iMagix. Voir le README pour les avertissements (pas de garantie, non affilié à Magiline).
-
-          ### Installation
-
-          #### Via HACS (recommandé)
-          1. Ajoutez ce dépôt comme dépôt personnalisé dans HACS (catégorie Intégration)
-          2. Recherchez « Magiline iMagix » et installez
-          3. Redémarrez Home Assistant
-
-          #### Manuelle
-          1. Téléchargez \`magiline_imagix.zip\` ci-dessous
-          2. Extrayez-le dans votre dossier \`custom_components\`
-          3. Redémarrez Home Assistant
-
-          ### Changelog
-
-          Voir l'historique des commits depuis la dernière release." \
+            --notes-file release_notes.md \
             magiline_imagix.zip

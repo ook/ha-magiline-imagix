@@ -107,6 +107,13 @@ champ `presence` associé dans l'API (ex. `state.spotlight.presence`,
 `false` sur la plupart des installations — les exposer sans ce filtre crée
 des entités fantômes pour les utilisateurs qui n'ont pas l'accessoire.
 
+**Avant de bumper `version` dans `manifest.json`** : ajoutez une section
+correspondante dans [`CHANGELOG.md`](CHANGELOG.md) (`## [x.y.z] - AAAA-MM-JJ`),
+écrite simplement, pour quelqu'un qui ne lit pas le code. La release GitHub
+automatique va chercher cette section pour écrire ses notes de publication —
+sans elle, le workflow de release échoue volontairement plutôt que de
+publier une release sans description.
+
 ## Auteur
 
 [Thomas Lecavelier](https://github.com/ook) ([@ook](https://github.com/ook))
