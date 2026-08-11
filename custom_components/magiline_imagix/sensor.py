@@ -26,6 +26,24 @@ from .coordinator import ImagixCoordinator
 @dataclass(frozen=True, kw_only=True)
 class ImagixSensorEntityDescription(SensorEntityDescription):
     value_fn: Callable[[dict[str, Any]], Any]
+    attributes_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None
+
+
+def _water_temperature_attributes(data: dict[str, Any]) -> dict[str, Any]:
+    # The probe sits in the treatment loop, not the pool itself: it only
+    # reads representative water while filtration pushes water past it.
+    # With filtration off, `waterTemperature` keeps drifting with the probe
+    # housing's own temperature (ambient day/night swings) instead of the
+    # pool. `waterTemperatureFlow`/`waterTemperatureFlowDate` are the
+    # controller's own last reading taken while water was actually flowing —
+    # they freeze the instant filtration stops, giving a built-in
+    # "last trustworthy value" independent of our own assumptions.
+    metrics = data["state"]["metrics"]
+    return {
+        "reliable": data["state"]["filtration"]["state"] == 1,
+        "last_reliable_value": metrics["waterTemperatureFlow"],
+        "last_reliable_at": metrics["waterTemperatureFlowDate"],
+    }
 
 
 SENSOR_TYPES: tuple[ImagixSensorEntityDescription, ...] = (
@@ -36,6 +54,7 @@ SENSOR_TYPES: tuple[ImagixSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         value_fn=lambda data: data["state"]["metrics"]["waterTemperature"],
+        attributes_fn=_water_temperature_attributes,
     ),
     ImagixSensorEntityDescription(
         key="air_temperature",
@@ -80,3 +99,9 @@ class ImagixSensor(CoordinatorEntity[ImagixCoordinator], SensorEntity):
     @property
     def native_value(self) -> Any:
         return self.entity_description.value_fn(self.coordinator.data)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        if self.entity_description.attributes_fn is None:
+            return None
+        return self.entity_description.attributes_fn(self.coordinator.data)

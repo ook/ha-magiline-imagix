@@ -24,6 +24,23 @@ Lecture seule (polling HTTP local, par défaut toutes les 60s) :
 | `binary_sensor.piscine_imagix_filtration` | Filtration en marche |
 | `binary_sensor.piscine_imagix_spotlight` | Spotlight allumé |
 
+**À savoir sur la température de l'eau** : la sonde est placée dans le
+coffret de traitement, pas dans le bassin. Filtration coupée, plus d'eau ne
+circule devant la sonde — la valeur dérive alors avec la température du
+coffret (soleil le jour, refroidissement la nuit) et ne reflète plus le
+bassin. Le `sensor` température eau expose donc trois attributs pour s'en
+rendre compte :
+
+- `reliable` : `true` si la filtration tourne (donc l'eau circule devant la
+  sonde), `false` sinon
+- `last_reliable_value` : la dernière valeur mesurée pendant que l'eau
+  circulait
+- `last_reliable_at` : son horodatage
+
+La valeur affichée par le capteur reste toujours la mesure brute et
+instantanée — rien n'est masqué ou remplacé — mais ces attributs permettent
+de savoir quand s'y fier, par exemple dans une carte ou une automatisation.
+
 L'entité spotlight n'est créée **que si votre coffret déclare un spotlight
 présent** (`spotlight.presence` dans l'API). Pas d'entité fantôme si vous
 n'en avez pas.

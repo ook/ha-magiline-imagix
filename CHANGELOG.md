@@ -3,6 +3,15 @@
 Ce qui change à chaque version, expliqué simplement — pas besoin de lire le
 code ou l'historique Git pour savoir si une mise à jour vous concerne.
 
+## [0.1.5] - 2026-08-11
+
+- La sonde de température d'eau est placée dans le coffret de traitement,
+  pas dans le bassin : filtration coupée, sa lecture dérive et ne
+  correspond plus vraiment à l'eau du bassin. Le capteur température eau
+  affiche maintenant un attribut `reliable` (fiable ou non), ainsi que la
+  dernière valeur et l'heure de la dernière mesure prise pendant que l'eau
+  circulait encore.
+
 ## [0.1.4] - 2026-08-11
 
 - Les notes de publication (ce que vous lisez ici) sont maintenant écrites à
