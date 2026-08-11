@@ -25,6 +25,7 @@ from .coordinator import ImagixCoordinator
 class ImagixBinarySensorEntityDescription(BinarySensorEntityDescription):
     value_fn: Callable[[dict[str, Any]], bool]
     attributes_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None
+    presence_fn: Callable[[dict[str, Any]], bool] | None = None
 
 
 MODE_LABELS = {0: "auto", 1: "forced_off", 2: "forced_on"}
@@ -69,6 +70,7 @@ BINARY_SENSOR_TYPES: tuple[ImagixBinarySensorEntityDescription, ...] = (
         translation_key="spotlight",
         value_fn=lambda data: data["state"]["spotlight"]["state"] == 1,
         attributes_fn=_spotlight_attributes,
+        presence_fn=lambda data: data["state"]["spotlight"]["presence"],
     ),
 )
 
@@ -80,6 +82,7 @@ async def async_setup_entry(
     async_add_entities(
         ImagixBinarySensor(coordinator, entry, description)
         for description in BINARY_SENSOR_TYPES
+        if description.presence_fn is None or description.presence_fn(coordinator.data)
     )
 
 

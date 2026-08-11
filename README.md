@@ -24,6 +24,10 @@ Lecture seule (polling HTTP local, par défaut toutes les 60s) :
 | `binary_sensor.piscine_imagix_filtration` | Filtration en marche |
 | `binary_sensor.piscine_imagix_spotlight` | Spotlight allumé |
 
+L'entité spotlight n'est créée **que si votre coffret déclare un spotlight
+présent** (`spotlight.presence` dans l'API). Pas d'entité fantôme si vous
+n'en avez pas.
+
 Le `binary_sensor` spotlight expose aussi deux attributs, décodés depuis la
 programmation du coffret :
 
