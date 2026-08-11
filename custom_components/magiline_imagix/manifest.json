@@ -1,0 +1,11 @@
+{
+  "domain": "magiline_imagix",
+  "name": "Magiline iMagix",
+  "codeowners": ["@ook"],
+  "config_flow": true,
+  "documentation": "https://github.com/ook/ha-magiline-imagix",
+  "issue_tracker": "https://github.com/ook/ha-magiline-imagix/issues",
+  "iot_class": "local_polling",
+  "requirements": [],
+  "version": "0.1.0"
+}

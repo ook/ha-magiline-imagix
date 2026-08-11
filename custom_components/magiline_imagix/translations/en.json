@@ -1,0 +1,39 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to the iMagix controller",
+        "description": "Local IP address of your pool control box (visible on your router or in the Magiline app).",
+        "data": {
+          "host": "IP address",
+          "port": "Port"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach the controller at this address."
+    },
+    "abort": {
+      "already_configured": "This controller is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "scan_interval": "Refresh interval (seconds)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "water_temperature": { "name": "Water temperature" },
+      "air_temperature": { "name": "Air temperature" }
+    },
+    "binary_sensor": {
+      "filtration": { "name": "Filtration" },
+      "spotlight": { "name": "Spotlight" }
+    }
+  }
+}
