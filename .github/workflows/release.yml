@@ -1,0 +1,70 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Get version from manifest
+        id: version
+        run: |
+          VERSION=$(jq -r '.version' custom_components/magiline_imagix/manifest.json)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Check if tag exists
+        id: check_tag
+        run: |
+          if git rev-parse "v${{ steps.version.outputs.version }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create ZIP archive
+        if: steps.check_tag.outputs.exists == 'false'
+        run: |
+          cd custom_components
+          zip -r ../magiline_imagix.zip magiline_imagix/
+          cd ..
+
+      - name: Create release
+        if: steps.check_tag.outputs.exists == 'false'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ steps.version.outputs.tag }}" \
+            --title "Release ${{ steps.version.outputs.tag }}" \
+            --notes "## Magiline iMagix ${{ steps.version.outputs.tag }}
+
+          Release automatique générée depuis la version du manifest (${{ steps.version.outputs.version }}).
+
+          Intégration non officielle, construite par rétro-ingénierie de l'API locale d'un coffret Magiline iMagix. Voir le README pour les avertissements (pas de garantie, non affilié à Magiline).
+
+          ### Installation
+
+          #### Via HACS (recommandé)
+          1. Ajoutez ce dépôt comme dépôt personnalisé dans HACS (catégorie Intégration)
+          2. Recherchez « Magiline iMagix » et installez
+          3. Redémarrez Home Assistant
+
+          #### Manuelle
+          1. Téléchargez \`magiline_imagix.zip\` ci-dessous
+          2. Extrayez-le dans votre dossier \`custom_components\`
+          3. Redémarrez Home Assistant
+
+          ### Changelog
+
+          Voir l'historique des commits depuis la dernière release." \
+            magiline_imagix.zip
