@@ -24,6 +24,37 @@ from .coordinator import ImagixCoordinator
 @dataclass(frozen=True, kw_only=True)
 class ImagixBinarySensorEntityDescription(BinarySensorEntityDescription):
     value_fn: Callable[[dict[str, Any]], bool]
+    attributes_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None
+
+
+MODE_LABELS = {0: "auto", 1: "forced_off", 2: "forced_on"}
+
+
+def _format_planning_ranges(planning: list[dict[str, int]]) -> list[str]:
+    """Turn a [{minute, value}] transition list into ['HH:MM-HH:MM', ...] ranges.
+
+    `minute` counts minutes since midnight; `value` is the state (1=on, 0=off)
+    that becomes active at that minute. Entries are assumed sorted.
+    """
+    ranges: list[str] = []
+    start: str | None = None
+    for entry in planning:
+        hour, minute = divmod(entry["minute"], 60)
+        timestamp = f"{hour:02d}:{minute:02d}"
+        if entry["value"] == 1:
+            start = timestamp
+        elif start is not None:
+            ranges.append(f"{start}-{timestamp}")
+            start = None
+    return ranges
+
+
+def _spotlight_attributes(data: dict[str, Any]) -> dict[str, Any]:
+    spotlight = data["state"]["spotlight"]
+    return {
+        "mode": MODE_LABELS.get(spotlight["mode"], spotlight["mode"]),
+        "ranges": _format_planning_ranges(spotlight["planning"]),
+    }
 
 
 BINARY_SENSOR_TYPES: tuple[ImagixBinarySensorEntityDescription, ...] = (
@@ -37,6 +68,7 @@ BINARY_SENSOR_TYPES: tuple[ImagixBinarySensorEntityDescription, ...] = (
         key="spotlight",
         translation_key="spotlight",
         value_fn=lambda data: data["state"]["spotlight"]["state"] == 1,
+        attributes_fn=_spotlight_attributes,
     ),
 )
 
@@ -74,3 +106,9 @@ class ImagixBinarySensor(CoordinatorEntity[ImagixCoordinator], BinarySensorEntit
     @property
     def is_on(self) -> bool:
         return self.entity_description.value_fn(self.coordinator.data)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        if self.entity_description.attributes_fn is None:
+            return None
+        return self.entity_description.attributes_fn(self.coordinator.data)

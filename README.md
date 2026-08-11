@@ -24,6 +24,12 @@ Lecture seule (polling HTTP local, par défaut toutes les 60s) :
 | `binary_sensor.piscine_imagix_filtration` | Filtration en marche |
 | `binary_sensor.piscine_imagix_spotlight` | Spotlight allumé |
 
+Le `binary_sensor` spotlight expose aussi deux attributs, décodés depuis la
+programmation du coffret :
+
+- `mode` : `auto` (programmé), `forced_off` ou `forced_on`
+- `ranges` : plages horaires programmées, ex. `["20:00-21:45", "23:00-23:45"]`
+
 ## Ce que ne fait PAS cette intégration
 
 **Pas de contrôle (allumer/éteindre le spot, forcer la filtration, etc.).**
