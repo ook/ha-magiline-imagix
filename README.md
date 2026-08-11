@@ -80,10 +80,18 @@ options de l'intégration.
 
 Cette intégration ne couvre que ce qui a pu être vérifié sur une seule
 installation. Le contrôleur expose beaucoup plus de données (pH, ORP,
-chauffage, traitement, alarmes, programmes de filtration...) que je n’utilise
-pas ou dont je ne dispose pas — les PR pour ajouter des capteurs 
+chauffage, traitement, alarmes, programmes de filtration...) que je n'utilise
+pas actuellement dans l'intégration — les PR pour ajouter des capteurs
 supplémentaires sont bienvenues, à condition de rester en lecture seule tant
 que la fiabilité de l'écriture n'est pas mieux comprise.
+
+**Avant d'ajouter un accessoire optionnel** (chauffage, traitement, volet,
+accessoires génériques, pompes secondaires...) : vérifiez s'il existe un
+champ `presence` associé dans l'API (ex. `state.spotlight.presence`,
+`state.heater.presence`) et ne créez l'entité que si `presence == true`
+(voir `presence_fn` dans `binary_sensor.py`). Beaucoup de ces champs sont
+`false` sur la plupart des installations — les exposer sans ce filtre crée
+des entités fantômes pour les utilisateurs qui n'ont pas l'accessoire.
 
 ## Auteur
 
