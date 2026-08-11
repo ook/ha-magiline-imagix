@@ -58,12 +58,30 @@ def _spotlight_attributes(data: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _filtration_attributes(data: dict[str, Any]) -> dict[str, Any]:
+    # state.pool.inputs.probe{Ph,Orp,Salinity} reflect whether that physical
+    # probe is actually wired in — metrics.{ph,orp,salinity} read 0 (never
+    # updated) when the probe is absent, so this must be checked per-metric,
+    # not assumed from the filtration/treatment module being active.
+    inputs = data["state"]["pool"]["inputs"]
+    metrics = data["state"]["metrics"]
+    attrs: dict[str, Any] = {}
+    if inputs.get("probePh"):
+        attrs["ph"] = metrics["ph"]
+    if inputs.get("probeOrp"):
+        attrs["orp"] = metrics["orp"]
+    if inputs.get("probeSalinity"):
+        attrs["salinity"] = metrics["salinity"]
+    return attrs
+
+
 BINARY_SENSOR_TYPES: tuple[ImagixBinarySensorEntityDescription, ...] = (
     ImagixBinarySensorEntityDescription(
         key="filtration",
         translation_key="filtration",
         device_class=BinarySensorDeviceClass.RUNNING,
         value_fn=lambda data: data["state"]["filtration"]["state"] == 1,
+        attributes_fn=_filtration_attributes,
     ),
     ImagixBinarySensorEntityDescription(
         key="spotlight",

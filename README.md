@@ -34,6 +34,20 @@ programmation du coffret :
 - `mode` : `auto` (programmé), `forced_off` ou `forced_on`
 - `ranges` : plages horaires programmées, ex. `["20:00-21:45", "23:00-23:45"]`
 
+Le `binary_sensor` filtration expose en attributs les mesures de qualité
+d'eau **si la sonde correspondante est physiquement présente**
+(`pool.inputs.probePh`/`probeOrp`/`probeSalinity` dans l'API — sur
+beaucoup d'installations, dont la mienne, aucune de ces sondes n'est
+câblée, et ces champs valent `0` en permanence dans l'API sans que ce soit
+une vraie mesure) :
+
+- `ph` : pH de l'eau, si sonde présente
+- `orp` : potentiel redox en mV, si sonde présente
+- `salinity` : salinité en g/L, si sonde présente
+
+Chaque attribut n'apparaît que si sa sonde est détectée — pas de valeur à
+`0` trompeuse si vous n'avez pas l'équipement.
+
 ## Ce que ne fait PAS cette intégration
 
 **Pas de contrôle (allumer/éteindre le spot, forcer la filtration, etc.).**
