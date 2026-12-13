@@ -20,7 +20,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
-from .coordinator import ImagixCoordinator
+from .coordinator import ImagixCoordinator, is_filtration_running
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -40,7 +40,7 @@ def _water_temperature_attributes(data: dict[str, Any]) -> dict[str, Any]:
     # "last trustworthy value" independent of our own assumptions.
     metrics = data["state"]["metrics"]
     return {
-        "reliable": data["state"]["filtration"]["state"] == 1,
+        "reliable": is_filtration_running(data),
         "last_reliable_value": metrics["waterTemperatureFlow"],
         "last_reliable_at": metrics["waterTemperatureFlowDate"],
     }

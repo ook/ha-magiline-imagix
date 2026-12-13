@@ -18,7 +18,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
-from .coordinator import ImagixCoordinator
+from .coordinator import ImagixCoordinator, is_filtration_running
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -80,7 +80,7 @@ BINARY_SENSOR_TYPES: tuple[ImagixBinarySensorEntityDescription, ...] = (
         key="filtration",
         translation_key="filtration",
         device_class=BinarySensorDeviceClass.RUNNING,
-        value_fn=lambda data: data["state"]["filtration"]["state"] == 1,
+        value_fn=is_filtration_running,
         attributes_fn=_filtration_attributes,
     ),
     ImagixBinarySensorEntityDescription(
