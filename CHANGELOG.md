@@ -3,6 +3,13 @@
 Ce qui change à chaque version, expliqué simplement — pas besoin de lire le
 code ou l'historique Git pour savoir si une mise à jour vous concerne.
 
+## [0.1.6] - 2026-12-13
+
+- Quand vous forcez la filtration à la main (depuis l'appli ou le
+  coffret), Home Assistant la voyait « arrêtée ». Elle est maintenant bien
+  vue « en marche », et la température d'eau est considérée comme fiable
+  pendant ce temps, comme lors d'une filtration programmée.
+
 ## [0.1.5] - 2026-08-11
 
 - La sonde de température d'eau est placée dans le coffret de traitement,

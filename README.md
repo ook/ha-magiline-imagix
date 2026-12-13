@@ -21,7 +21,7 @@ Lecture seule (polling HTTP local, par défaut toutes les 60s) :
 |---|---|
 | `sensor.piscine_imagix_temperature_eau` | Température de l'eau (°C) |
 | `sensor.piscine_imagix_temperature_air` | Température de l'air (°C) |
-| `binary_sensor.piscine_imagix_filtration` | Filtration en marche |
+| `binary_sensor.piscine_imagix_filtration` | Filtration en marche (programmée ou forcée à la main) |
 | `binary_sensor.piscine_imagix_spotlight` | Spotlight allumé |
 
 **À savoir sur la température de l'eau** : la sonde est placée dans le
